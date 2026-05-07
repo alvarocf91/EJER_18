@@ -155,7 +155,6 @@ app.post('/prestamo/devolver/:libro_id', (req, res) => {
     );
 });
 
-// 7. Vista de Libros Vencidos
 app.get('/vencidos', (req, res) => {
     const sql = `
         SELECT l.titulo, l.autor, p.nombre_prestatario, p.fecha_devolucion
