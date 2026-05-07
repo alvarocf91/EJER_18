@@ -5,16 +5,12 @@ const morgan = require('morgan');
 const fs = require('fs');
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const accessLogStream = fs.createWriteStream(
-    path.join(__dirname, 'access.log'),
-    { flags: 'a' }
-);
-app.use(morgan('combined', { stream: accessLogStream }));
+app.use(morgan('dev'));
 
 const db = mysql.createConnection({
     host: 'biblioteca.cbx2fk7rwusr.us-east-1.rds.amazonaws.com',
@@ -26,9 +22,9 @@ const db = mysql.createConnection({
 db.connect(err => {
     if (err) {
         console.error('ERROR DE CONEXIÓN A MYSQL:', err.message);
-        process.exit(1);
+    } else {
+        console.log('Conectado a MySQL con éxito');
     }
-    console.log('Conectado a MySQL con éxito');
 });
 
 app.set('view engine', 'ejs');
@@ -169,6 +165,10 @@ app.get('/vencidos', (req, res) => {
     });
 });
 
-app.listen(port, () => {
-    console.log(`Servidor corriendo en: http://localhost:${port}`);
-});
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(port, () => {
+        console.log(`Servidor corriendo en: http://localhost:${port}`);
+    });
+}
+
+module.exports = app;
